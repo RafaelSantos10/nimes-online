@@ -21,29 +21,32 @@ function Cards() {
       {Global.data.map((data, index) => (
         <Col key={index} xs={6} md={2}>
           <Link
-            to="video"
+            to="/anime"
             style={{ textDecoration: "none", color: "#f2f2f2" }}
             onClick={function () {
               localStorage.setItem("ImageLocalId", data.category_image);
-              Global.setEpisodeId(data.video_id);
               if (data.id) {
                 Global.setAnimeId(data.id);
                 localStorage.setItem("localAnimeId", data.id);
               }
+              if (data.category_name) {
+                Global.setAnimeTitle(data.category_name);
+                localStorage.setItem("LocalAnimeTitle", data.category_name);
+              }
               Global.setIdImage(data.category_image);
-              localStorage.setItem("episodeAnimeIdLocal", data.video_id);
+              
             }}
           >
             <Card className={styles.cardsCustom} variant="dark">
               <Ratio aspectRatio="1x1">
                 <Card.Img
                   src={imageUrl(data.category_image)}
-                  alt={data.title}
+                  alt={data.title || data.category_name}
                 />
               </Ratio>
               <Card.Body>
                 <Card.Title className={styles.cardTitleCustom}>
-                  {data.title}
+                  {data.title || data.category_name}
                 </Card.Title>
               </Card.Body>
             </Card>
