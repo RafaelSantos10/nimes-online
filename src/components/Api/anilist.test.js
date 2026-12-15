@@ -76,6 +76,43 @@ test("AniList success returns real catalog items", async () => {
   expect(results[0].source).toBe("anilist");
 });
 
+test("proxy failure falls through to direct AniList", async () => {
+  const urls = [];
+  global.fetch = jest.fn((url) => {
+    urls.push(url);
+    if (url === "/api/anilist") {
+      return Promise.resolve({ ok: false, status: 502, json: async () => ({}) });
+    }
+    return Promise.resolve({
+      ok: true,
+      json: async () => ({
+        data: {
+          Page: {
+            media: [
+              {
+                id: 21,
+                title: { romaji: "One Piece", english: "One Piece" },
+                coverImage: { extraLarge: "https://img.example/op.jpg" },
+                description: "Piratas",
+                genres: ["Action"],
+                averageScore: 87,
+                seasonYear: 1999,
+                episodes: 1100,
+                format: "TV",
+                externalLinks: [],
+              },
+            ],
+          },
+        },
+      }),
+    });
+  });
+  const results = await fetchApiData("?search=one_piece_proxy");
+  expect(urls).toEqual(["/api/anilist", "https://graphql.anilist.co"]);
+  expect(results).toHaveLength(1);
+  expect(results[0].category_name).toBe("One Piece");
+});
+
 test("empty AniList search stays empty (no static noise)", async () => {
   global.fetch = jest.fn(() =>
     Promise.resolve({

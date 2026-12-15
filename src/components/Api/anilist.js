@@ -12,11 +12,16 @@
 // local de exemplo (1-22), o id exposto é ANILIST_ID_OFFSET + id AniList.
 //
 // Cache em memória + sessionStorage (TTL de 10 min) para respeitar o
-// rate limit da AniList (~30 req/min). Qualquer falha (rede, timeout,
-// HTTP 429/5xx, resposta inválida) lança erro e quem chama
+// rate limit da AniList (~30 req/min).
+//
+// Ordem das tentativas: 1) proxy server-side do próprio site
+// (/api/anilist, função da Vercel em api/anilist.js) — evita o bloqueio
+// anti-robô da AniList contra algumas redes de visitante; 2) AniList
+// direto do navegador; 3) se tudo falhar, lança erro e quem chama
 // (apiClient.js) cai para o catálogo estático local.
 
 export const ANILIST_URL = "https://graphql.anilist.co";
+export const ANILIST_PROXY_URL = "/api/anilist";
 export const ANILIST_ID_OFFSET = 1000000;
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -65,10 +70,7 @@ export function cachedItem(mappedId) {
   return cacheGet(`item:${mappedId}`);
 }
 
-async function anilistQuery(cacheKey, query, variables) {
-  const cached = cacheGet(cacheKey);
-  if (cached !== undefined) return cached;
-
+async function postJson(url, payload) {
   const controller =
     typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = controller
@@ -76,13 +78,13 @@ async function anilistQuery(cacheKey, query, variables) {
     : null;
 
   try {
-    const response = await fetch(ANILIST_URL, {
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
       },
-      body: JSON.stringify({ query, variables }),
+      body: JSON.stringify(payload),
       signal: controller ? controller.signal : undefined,
     });
     if (!response.ok) throw new Error(`AniList HTTP ${response.status}`);
@@ -90,11 +92,29 @@ async function anilistQuery(cacheKey, query, variables) {
     if (!json || json.errors || !json.data) {
       throw new Error("AniList invalid response");
     }
-    cacheSet(cacheKey, json.data);
     return json.data;
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+// operation: "page" (listas/busca) ou "info" (um anime). O proxy monta a
+// query no servidor; no caminho direto, a query vai daqui (PAGE_QUERY /
+// INFO_QUERY, definidas abaixo).
+async function anilistQuery(cacheKey, operation, variables) {
+  const cached = cacheGet(cacheKey);
+  if (cached !== undefined) return cached;
+
+  let data;
+  try {
+    data = await postJson(ANILIST_PROXY_URL, { operation, variables });
+  } catch (_) {
+    const query = operation === "info" ? INFO_QUERY : PAGE_QUERY;
+    data = await postJson(ANILIST_URL, { query, variables });
+  }
+
+  cacheSet(cacheKey, data);
+  return data;
 }
 
 const MEDIA_FIELDS = `
@@ -193,7 +213,7 @@ const PAGE_QUERY = `
 `;
 
 async function fetchPage(cacheKey, variables) {
-  const data = await anilistQuery(cacheKey, PAGE_QUERY, {
+  const data = await anilistQuery(cacheKey, "page", {
     page: 1,
     perPage: 24,
     ...variables,
@@ -251,7 +271,7 @@ export async function anilistInfo(mappedId) {
   const anilistId = Number(mappedId) - ANILIST_ID_OFFSET;
   if (!Number.isInteger(anilistId) || anilistId <= 0) return [];
   try {
-    const data = await anilistQuery(`info:${anilistId}`, INFO_QUERY, {
+    const data = await anilistQuery(`info:${anilistId}`, "info", {
       id: anilistId,
     });
     const item = mapMedia(data.Media);
