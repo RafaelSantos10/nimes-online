@@ -6,10 +6,12 @@ import useFetch from "../../Api/useFetch";
 import VideoDescription from "../../VideoDescription";
 import VideoControl from "../../VideoControl";
 import { GlobalContext } from "../../Api/GlobalContext";
+import WhereToWatch from "../../WhereToWatch";
 
 function Video() {
   const { request, data, error } = useFetch();
   const [link, setLink] = useState();
+  const [episode, setEpisode] = useState(null);
   const {
     episodeId,
     setAnimeId,
@@ -34,6 +36,7 @@ function Video() {
     if (!Array.isArray(data) || data.length === 0) return;
 
     setLink(data[0].locationsd || data[0].location || "");
+    setEpisode(data[0]);
     if (data[0].id) {
       setAnimeId(data[0].id);
       localStorage.setItem("localAnimeId", data[0].id);
@@ -90,13 +93,28 @@ function Video() {
               textAlign: "center",
             }}
           >
-            <h2 style={{ color: "#FAD82D" }}>Modo demonstração estático</h2>
-            <p style={{ marginBottom: 0 }}>
-              Este episódio é um item de exemplo do catálogo local, sem vídeo
-              real. A navegação, a busca e as páginas funcionam normalmente —
-              para assistir de verdade, conecte uma API própria em
-              REACT_APP_API_URL.
+            <h2 style={{ color: "#FAD82D" }}>
+              {episode && episode.source === "anilist"
+                ? "Assista na plataforma oficial"
+                : "Modo demonstração estático"}
+            </h2>
+            <p>
+              {episode && episode.source === "anilist"
+                ? "O Nimes Online é um catálogo: os episódios ficam nas plataformas oficiais abaixo."
+                : "Este episódio é um item de exemplo do catálogo local, sem vídeo real."}
             </p>
+            <WhereToWatch links={episode ? episode.external_links : []} />
+            {episode && episode.trailer_url ? (
+              <div style={{ marginTop: "1rem", textAlign: "left" }}>
+                <h3 style={{ color: "#FAD82D" }}>Trailer oficial</h3>
+                <ReactPlayer
+                  playing={false}
+                  width="100%"
+                  controls={true}
+                  url={episode.trailer_url}
+                />
+              </div>
+            ) : null}
           </div>
         )}
         <VideoControl />
