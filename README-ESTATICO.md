@@ -1,11 +1,16 @@
-# Nimes Online em modo estático
+# Nimes Online — catálogo AniList com fallback local
 
 O site dependia de uma API externa (`appanimeplus.tk`) que saiu do ar.
-Agora ele funciona **sem API nenhuma**: todos os dados vêm de um catálogo
-local dentro do próprio projeto. Visual e navegação continuam os mesmos —
-home, busca, categorias (Filmes/Dublados), página do anime e página de
-vídeo funcionam. A única diferença é que os animes são de exemplo e a
-página de vídeo mostra um aviso de demonstração em vez de um player real.
+Agora o catálogo é **real, via AniList** (API pública e gratuita, sem
+chave): lançamentos da temporada, populares, busca, página do anime com
+capa, sinopse, nota, gêneros, ano, quantidade de episódios, trailer
+oficial e botões "onde assistir" com os links oficiais (Crunchyroll,
+Netflix etc.). Não há streaming de episódios no site.
+
+Se a AniList falhar (rede, timeout, limite de requisições), o site cai
+automaticamente para o **catálogo local de exemplo** — nunca quebra.
+As respostas da AniList ficam em cache por 10 minutos no navegador para
+respeitar o limite de requisições dela.
 
 ## Como rodar no seu computador
 
