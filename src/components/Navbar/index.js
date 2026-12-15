@@ -84,14 +84,14 @@ function NavbarH() {
                   <NavLink to="/dublados">
                     <li
                       onClick={() => {
-                        Global.setCategory("dublado");
-                        localStorage.setItem("localCategory", "dublado");
+                        Global.setCategory("serie");
+                        localStorage.setItem("localCategory", "serie");
                         if (navMenu && navMenu.classList.contains("show")) {
                           navMenu.classList.remove("show");
                         }
                       }}
                     >
-                      Dublados
+                      Séries
                     </li>
                   </NavLink>
                 </Nav>
