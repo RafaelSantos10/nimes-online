@@ -1,4 +1,4 @@
-import { API_URL, IMAGE_URL } from "../Api/config";
+import { API_URL, imageUrl } from "../Api/config";
 import React from "react";
 import useFetch from "../Api/useFetch";
 import Card from "react-bootstrap/Card";
@@ -84,7 +84,7 @@ function CardsSlide() {
               <Card className={styles.cardCustom} bg="dark" variant="dark">
                 <Ratio aspectRatio="1x1">
                   <Card.Img
-                    src={`${IMAGE_URL}/${data.category_image}`}
+                    src={imageUrl(data.category_image)}
                     alt={data.category_name}
                   />
                 </Ratio>
