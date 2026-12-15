@@ -1,6 +1,7 @@
 import { validId, API_URL } from "./config";
 import React, { useState } from "react";
 import useFetch from "./useFetch";
+import { fetchApiData } from "./apiClient";
 
 export const GlobalContext = React.createContext();
 
@@ -43,12 +44,9 @@ export const GlobalStorage = ({ children }) => {
       if (!animeNameFormatted) return;
 
       try {
-        const response = await fetch(
+        const responseData = await fetchApiData(
           `${API_URL}?search=${animeNameFormatted}`
         );
-        if (!response.ok) return;
-
-        const responseData = await response.json();
         if (Array.isArray(responseData) && responseData.length > 0) {
           setAnimeId(responseData[0].id);
           localStorage.setItem("localAnimeId", responseData[0].id);
@@ -66,12 +64,9 @@ export const GlobalStorage = ({ children }) => {
       if (!validId(animeId)) return;
 
       try {
-        const response = await fetch(
+        const responseData = await fetchApiData(
           `${API_URL}?info=${animeId}`
         );
-        if (!response.ok) return;
-
-        const responseData = await response.json();
 
         if (Array.isArray(responseData) && responseData.length > 0) {
           setDescription(responseData[0].category_description);
