@@ -20,7 +20,7 @@ function Home() {
         </Row>
       </Container>
       <Container className={styles.containerTop}>
-        <Label text="Recém Atualizados" />
+        <Label text="Lançamentos da Temporada" />
         <Row className={styles.containerLine}>
           <Cards />
         </Row>
