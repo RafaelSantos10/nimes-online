@@ -1,4 +1,4 @@
-import { IMAGE_URL } from "../Api/config";
+import { imageUrl } from "../Api/config";
 import React from "react";
 import Card from "react-bootstrap/Card";
 import Col from "react-bootstrap/Col";
@@ -26,6 +26,10 @@ function Cards() {
             onClick={function () {
               localStorage.setItem("ImageLocalId", data.category_image);
               Global.setEpisodeId(data.video_id);
+              if (data.id) {
+                Global.setAnimeId(data.id);
+                localStorage.setItem("localAnimeId", data.id);
+              }
               Global.setIdImage(data.category_image);
               localStorage.setItem("episodeAnimeIdLocal", data.video_id);
             }}
@@ -33,7 +37,7 @@ function Cards() {
             <Card className={styles.cardsCustom} variant="dark">
               <Ratio aspectRatio="1x1">
                 <Card.Img
-                  src={`${IMAGE_URL}/${data.category_image}`}
+                  src={imageUrl(data.category_image)}
                   alt={data.title}
                 />
               </Ratio>
