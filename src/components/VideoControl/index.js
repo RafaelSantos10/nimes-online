@@ -7,6 +7,7 @@ import { HiArrowSmLeft } from "react-icons/hi";
 import { HiArrowSmRight } from "react-icons/hi";
 import styles from "./Custom.module.css";
 import { GlobalContext } from "../Api/GlobalContext";
+import { fetchApiData } from "../Api/apiClient";
 
 function VideoControl() {
   const Global = React.useContext(GlobalContext);
@@ -19,11 +20,9 @@ function VideoControl() {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch(
+      const data = await fetchApiData(
         `${API_URL}?episodios=${Global.episodeId}&catid=${Global.animeId}&${direction}`
       );
-      if (!response.ok) throw new Error("Request failed");
-      const data = await response.json();
       if (!Array.isArray(data) || !data.length || !validId(data[0]?.video_id)) {
         setError("Nenhum episódio disponível nesta direção.");
         return;
