@@ -27,7 +27,7 @@ function Category() {
 
   return (
     <Container className={styles.containerMain}>
-      <Label text={`${Global.category}s`} />
+      <Label text={Global.category === "filme" ? "Filmes" : "Séries"} />
       <Row className={styles.containerMainRow}>
         {loading ? (
           <SpinnerComponent />
