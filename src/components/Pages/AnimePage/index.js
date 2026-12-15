@@ -6,6 +6,8 @@ import { GlobalContext } from "../../Api/GlobalContext";
 import useFetch from "../../Api/useFetch";
 import SpinnerComponent from "../../Spinner";
 import Styles from "./Custom.module.css";
+import WhereToWatch from "../../WhereToWatch";
+import ReactPlayer from "react-player";
 
 function AnimePage() {
   const { request, data, loading, error } = useFetch();
@@ -40,12 +42,31 @@ function AnimePage() {
           <Col className={Styles.animeTitle}>
             <h1>{Global.animeTitle}</h1>
             <span>{Global.genres}</span>
+            <div style={{ color: "#f2f2f2", margin: "0.5rem 0" }}>
+              {Global.animeReleaseYear ? <span>{Global.animeReleaseYear} </span> : null}
+              {Global.animeScore ? <span>· ⭐ {Global.animeScore} </span> : null}
+              {Global.animeEpisodes ? (
+                <span>· {Global.animeEpisodes} episódio(s)</span>
+              ) : null}
+            </div>
             <div>
               <p>{Global.description}</p>
             </div>
+            <WhereToWatch links={Global.externalLinks} />
           </Col>
         </Row>
       </Container>
+      {Global.trailerUrl ? (
+        <Container style={{ marginBottom: "1rem" }}>
+          <h3 style={{ color: "#FAD82D" }}>Trailer oficial</h3>
+          <ReactPlayer
+            playing={false}
+            width="100%"
+            controls={true}
+            url={Global.trailerUrl}
+          />
+        </Container>
+      ) : null}
       <Container>
         {loading ? (
           <SpinnerComponent />
