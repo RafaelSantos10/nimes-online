@@ -29,6 +29,22 @@ export const GlobalStorage = ({ children }) => {
   const [animeReleaseYear, setAnimeReleaseYear] = useState(
     localStorage.getItem("LocalAnimeReleaseYear") || ""
   );
+  const [animeScore, setAnimeScore] = useState(
+    localStorage.getItem("LocalAnimeScore") || ""
+  );
+  const [animeEpisodes, setAnimeEpisodes] = useState(
+    localStorage.getItem("LocalAnimeEpisodes") || ""
+  );
+  const [externalLinks, setExternalLinks] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("LocalExternalLinks") || "[]");
+    } catch (_) {
+      return [];
+    }
+  });
+  const [trailerUrl, setTrailerUrl] = useState(
+    localStorage.getItem("LocalTrailerUrl") || ""
+  );
 
   React.useEffect(() => {
     request(`${API_URL}?latest`, {
@@ -77,6 +93,23 @@ export const GlobalStorage = ({ children }) => {
           localStorage.setItem("LocalGenres", responseData[0].category_genres);
           localStorage.setItem("LocalAnimeTitle", responseData[0].category_name);
           localStorage.setItem("LocalAnimeReleaseYear", responseData[0].ano);
+          setAnimeScore(responseData[0].nota || "");
+          setAnimeEpisodes(responseData[0].episodios || "");
+          setExternalLinks(responseData[0].external_links || []);
+          setTrailerUrl(responseData[0].trailer_url || "");
+          localStorage.setItem("LocalAnimeScore", responseData[0].nota || "");
+          localStorage.setItem(
+            "LocalAnimeEpisodes",
+            responseData[0].episodios || ""
+          );
+          localStorage.setItem(
+            "LocalExternalLinks",
+            JSON.stringify(responseData[0].external_links || [])
+          );
+          localStorage.setItem(
+            "LocalTrailerUrl",
+            responseData[0].trailer_url || ""
+          );
         }
       } catch (_) {
         // no-op: mantém o estado anterior quando a API externa falha
@@ -116,6 +149,14 @@ export const GlobalStorage = ({ children }) => {
         setAnimeNameFormatted,
         animeReleaseYear,
         setAnimeReleaseYear,
+        animeScore,
+        setAnimeScore,
+        animeEpisodes,
+        setAnimeEpisodes,
+        externalLinks,
+        setExternalLinks,
+        trailerUrl,
+        setTrailerUrl,
       }}
     >
       {children}
