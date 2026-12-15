@@ -1,4 +1,4 @@
-import { API_URL, IMAGE_URL } from "../../Api/config";
+import { API_URL, imageUrl } from "../../Api/config";
 import React from "react";
 import Card from "react-bootstrap/Card";
 import Col from "react-bootstrap/Col";
@@ -81,7 +81,7 @@ function SearchResultPage() {
                     <Card className={styles.cardCustom} variant="dark">
                       <Ratio aspectRatio="1x1">
                         <Card.Img
-                          src={`${IMAGE_URL}/${data.category_image}`}
+                          src={imageUrl(data.category_image)}
                           alt={data.category_name}
                         />
                       </Ratio>
