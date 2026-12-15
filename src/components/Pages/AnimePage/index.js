@@ -1,4 +1,4 @@
-import { validId, API_URL, IMAGE_URL } from "../../Api/config";
+import { validId, API_URL, imageUrl } from "../../Api/config";
 import React from "react";
 import { Card, Col, Container, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
@@ -34,7 +34,7 @@ function AnimePage() {
           <Col md="auto">
             <img
               alt={Global.animeTitle}
-              src={`${IMAGE_URL}/${Global.idImage}`}
+              src={imageUrl(Global.idImage)}
             />
           </Col>
           <Col className={Styles.animeTitle}>
@@ -59,6 +59,7 @@ function AnimePage() {
                 key={item.video_id}
                 onClick={function () {
                   Global.setEpisodeId(item.video_id);
+                  localStorage.setItem("episodeAnimeIdLocal", item.video_id);
                 }}
               >
                 <Card border="warning" bg="dark" text="light">
